@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SQL Query Generator — Order Funnel</title>
+
+  <!-- React 18 (UMD) + Babel standalone: zero build step, just serve this folder -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Tailwind (utility classes used by the UI) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    html, body, #root { height: 100%; margin: 0; }
+    body { background: #0a0c11; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    // Point the engine at your backend proxy (see /server). Default is localhost.
+    window.PROXY_URL = 'http://localhost:8787';
+  </script>
+
+  <!-- The app is plain JSX, transpiled in the browser by Babel standalone -->
+  <script type="text/babel" data-presets="react" src="app.jsx"></script>
+</body>
+</html>

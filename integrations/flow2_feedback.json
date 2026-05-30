@@ -1,0 +1,155 @@
+{
+  "name": "SQL Generator — Feedback & Few-shot Curation",
+  "_comment": "No-code automation blueprint. Receives analyst feedback via webhook, updates the matching row in the queries log, and — when the query is approved — appends it to a 'few_shots' sheet (capped at 200 rows). Replace all YOUR_*_HERE placeholders. Generic example — contains no real credentials.",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": { "hook": null, "maxResults": 1 },
+      "mapper": {},
+      "metadata": {
+        "designer": { "x": 0, "y": 0 },
+        "restore": {},
+        "parameters": [
+          { "name": "hook", "type": "hook:gateway-webhook", "label": "Webhook", "required": true }
+        ],
+        "interface": [
+          { "name": "type", "type": "text", "label": "type" },
+          { "name": "prompt", "type": "text", "label": "prompt" },
+          { "name": "sql", "type": "text", "label": "sql" },
+          { "name": "quality", "type": "text", "label": "quality" },
+          { "name": "reason", "type": "text", "label": "reason" },
+          { "name": "ts", "type": "text", "label": "ts" }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "spreadsheet:filterRows",
+      "version": 2,
+      "parameters": { "__CONNECTION__": "YOUR_CONNECTION_HERE" },
+      "mapper": {
+        "mode": "select",
+        "sheetId": "queries_log",
+        "spreadsheetId": "YOUR_SPREADSHEET_ID_HERE",
+        "includesHeaders": true,
+        "valueRenderOption": "FORMATTED_VALUE",
+        "limit": 1,
+        "sortOrder": "desc",
+        "orderBy": "0",
+        "filter": [ { "a": "1", "b": "{{1.prompt}}", "o": "text:equal" } ]
+      },
+      "metadata": { "designer": { "x": 300, "y": 0 } }
+    },
+    {
+      "id": 3,
+      "module": "spreadsheet:updateRow",
+      "version": 2,
+      "parameters": { "__CONNECTION__": "YOUR_CONNECTION_HERE" },
+      "mapper": {
+        "mode": "select",
+        "values": { "6": "{{1.quality}}", "7": "{{1.reason}}" },
+        "sheetId": "queries_log",
+        "spreadsheetId": "YOUR_SPREADSHEET_ID_HERE",
+        "includesHeaders": true,
+        "rowNumber": "{{2.__ROW_NUMBER__}}",
+        "valueInputOption": "USER_ENTERED"
+      },
+      "metadata": { "designer": { "x": 600, "y": 0 } }
+    },
+    {
+      "id": 4,
+      "module": "gateway:WebhookRespond",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "body": "{\"success\": true}",
+        "status": "200",
+        "headers": [ { "key": "Content-Type", "value": "application/json" } ]
+      },
+      "metadata": { "designer": { "x": 900, "y": 0 } }
+    },
+    {
+      "id": 5,
+      "module": "builtin:BasicRouter",
+      "version": 1,
+      "parameters": {},
+      "mapper": null,
+      "metadata": { "designer": { "x": 1200, "y": 0 } },
+      "routes": [
+        {
+          "flow": [
+            {
+              "id": 6,
+              "module": "spreadsheet:addRow",
+              "version": 2,
+              "parameters": { "__CONNECTION__": "YOUR_CONNECTION_HERE" },
+              "filter": {
+                "name": "Query approved",
+                "conditions": [ [ { "a": "{{1.quality}}", "b": "approved", "o": "text:equal" } ] ]
+              },
+              "mapper": {
+                "mode": "select",
+                "values": { "0": "{{1.prompt}}", "1": "{{1.sql}}" },
+                "sheetId": "few_shots",
+                "spreadsheetId": "YOUR_SPREADSHEET_ID_HERE",
+                "includesHeaders": true,
+                "insertDataOption": "INSERT_ROWS",
+                "valueInputOption": "USER_ENTERED"
+              },
+              "metadata": { "designer": { "x": 1500, "y": -150 } }
+            },
+            {
+              "id": 7,
+              "module": "spreadsheet:filterRows",
+              "version": 2,
+              "parameters": { "__CONNECTION__": "YOUR_CONNECTION_HERE" },
+              "mapper": {
+                "mode": "select",
+                "sheetId": "few_shots",
+                "spreadsheetId": "YOUR_SPREADSHEET_ID_HERE",
+                "includesHeaders": true,
+                "valueRenderOption": "FORMATTED_VALUE",
+                "limit": 300
+              },
+              "metadata": { "designer": { "x": 1800, "y": -150 } }
+            },
+            {
+              "id": 8,
+              "module": "spreadsheet:deleteRow",
+              "version": 2,
+              "parameters": { "__CONNECTION__": "YOUR_CONNECTION_HERE" },
+              "filter": {
+                "name": "Over 200-row limit",
+                "conditions": [ [ { "a": "{{length(7)}}", "b": "200", "o": "number:greater" } ] ]
+              },
+              "mapper": {
+                "mode": "select",
+                "sheetId": "few_shots",
+                "spreadsheetId": "YOUR_SPREADSHEET_ID_HERE",
+                "rowNumber": "2"
+              },
+              "metadata": { "designer": { "x": 2100, "y": -150 } }
+            }
+          ]
+        },
+        { "flow": [] }
+      ]
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": false,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": { "orphans": [] }
+  }
+}

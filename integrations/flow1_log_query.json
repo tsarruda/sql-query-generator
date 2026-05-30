@@ -1,0 +1,80 @@
+{
+  "name": "SQL Generator — Log Query",
+  "_comment": "No-code automation blueprint (e.g. Make/Zapier-style). Receives a generated query via webhook and appends it as a row in a spreadsheet. Replace all YOUR_*_HERE placeholders with your own connection and spreadsheet ids. Generic example — contains no real credentials.",
+  "flow": [
+    {
+      "id": 1,
+      "module": "gateway:CustomWebHook",
+      "version": 1,
+      "parameters": { "hook": null, "maxResults": 1 },
+      "mapper": {},
+      "metadata": {
+        "designer": { "x": 0, "y": 0 },
+        "restore": {},
+        "parameters": [
+          { "name": "hook", "type": "hook:gateway-webhook", "label": "Webhook", "required": true }
+        ],
+        "interface": [
+          { "name": "type", "type": "text", "label": "type" },
+          { "name": "prompt", "type": "text", "label": "prompt" },
+          { "name": "sql", "type": "text", "label": "sql" },
+          { "name": "mode", "type": "text", "label": "mode" },
+          { "name": "view", "type": "text", "label": "view" },
+          { "name": "dialect", "type": "text", "label": "dialect" },
+          { "name": "ts", "type": "text", "label": "ts" }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "module": "spreadsheet:addRow",
+      "version": 2,
+      "parameters": { "__CONNECTION__": "YOUR_CONNECTION_HERE" },
+      "mapper": {
+        "mode": "select",
+        "values": {
+          "0": "{{1.ts}}",
+          "1": "{{1.prompt}}",
+          "2": "{{1.sql}}",
+          "3": "{{1.mode}}",
+          "4": "{{1.view}}",
+          "5": "{{1.dialect}}",
+          "6": "",
+          "7": ""
+        },
+        "sheetId": "queries_log",
+        "spreadsheetId": "YOUR_SPREADSHEET_ID_HERE",
+        "includesHeaders": true,
+        "insertDataOption": "INSERT_ROWS",
+        "valueInputOption": "USER_ENTERED"
+      },
+      "metadata": { "designer": { "x": 300, "y": 0 } }
+    },
+    {
+      "id": 3,
+      "module": "gateway:WebhookRespond",
+      "version": 1,
+      "parameters": {},
+      "mapper": {
+        "body": "{\"success\": true}",
+        "status": "200",
+        "headers": [ { "key": "Content-Type", "value": "application/json" } ]
+      },
+      "metadata": { "designer": { "x": 600, "y": 0 } }
+    }
+  ],
+  "metadata": {
+    "instant": true,
+    "version": 1,
+    "scenario": {
+      "roundtrips": 1,
+      "maxErrors": 3,
+      "autoCommit": false,
+      "sequential": false,
+      "confidential": false,
+      "dataloss": false,
+      "dlq": false
+    },
+    "designer": { "orphans": [] }
+  }
+}

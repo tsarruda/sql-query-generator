@@ -1,0 +1,23 @@
+{
+  "name": "sql-query-generator",
+  "version": "1.0.0",
+  "description": "Natural-language → SQL generator for an order-conversion funnel. A knowledge-dense LLM prompt + a zero-build React engine + a provider-agnostic proxy.",
+  "type": "module",
+  "scripts": {
+    "start": "npm --prefix server start",
+    "dev": "npm --prefix server run dev",
+    "serve:engine": "npx serve engine"
+  },
+  "keywords": [
+    "sql",
+    "text-to-sql",
+    "llm",
+    "redshift",
+    "analytics",
+    "funnel",
+    "prompt-engineering",
+    "react"
+  ],
+  "author": "Thiago Arruda",
+  "license": "MIT"
+}
